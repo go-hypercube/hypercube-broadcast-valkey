@@ -1,0 +1,159 @@
+name: Broadcast Valkey tests and lint
+
+permissions:
+  contents: read
+
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+concurrency:
+  group: hypercube-broadcast-valkey-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  GOTOOLCHAIN: local
+
+defaults:
+  run:
+    working-directory: hypercube-broadcast-valkey
+
+jobs:
+  test:
+    name: Unit and protocol fixtures
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: hypercube-broadcast-valkey
+      - uses: actions/checkout@v7
+        with:
+          repository: go-hypercube/go-hypercube
+          path: go-hypercube
+      - uses: actions/checkout@v7
+        with:
+          repository: go-hypercube/hypercube-broadcast
+          path: hypercube-broadcast
+      - uses: actions/setup-go@v7
+        with:
+          go-version: '1.27.5'
+          cache-dependency-path: |
+            hypercube-broadcast-valkey/go.sum
+            go-hypercube/go.sum
+            hypercube-broadcast/go.sum
+      - name: Run unit and fixture tests
+        env:
+          GOFLAGS: -mod=readonly -count=1 -timeout=5m
+        run: make test
+
+  race:
+    name: Race and real-service contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      valkey:
+        image: valkey/valkey:9.2
+        ports:
+          - 127.0.0.1:16380:6379
+        options: >-
+          --health-cmd "valkey-cli ping"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+    env:
+      BROADCAST_TEST_VALKEY_ADDR: 127.0.0.1:16380
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: hypercube-broadcast-valkey
+      - uses: actions/checkout@v7
+        with:
+          repository: go-hypercube/go-hypercube
+          path: go-hypercube
+      - uses: actions/checkout@v7
+        with:
+          repository: go-hypercube/hypercube-broadcast
+          path: hypercube-broadcast
+      - uses: actions/setup-go@v7
+        with:
+          go-version: '1.27.5'
+          cache-dependency-path: |
+            hypercube-broadcast-valkey/go.sum
+            go-hypercube/go.sum
+            hypercube-broadcast/go.sum
+      - name: Run complete race suite with readonly dependencies
+        run: go test -mod=readonly -race -count=1 -timeout=5m ./...
+
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: hypercube-broadcast-valkey
+      - uses: actions/checkout@v7
+        with:
+          repository: go-hypercube/go-hypercube
+          path: go-hypercube
+      - uses: actions/checkout@v7
+        with:
+          repository: go-hypercube/hypercube-broadcast
+          path: hypercube-broadcast
+      - uses: actions/setup-go@v7
+        with:
+          go-version: '1.27.5'
+          cache-dependency-path: |
+            hypercube-broadcast-valkey/go.sum
+            go-hypercube/go.sum
+            hypercube-broadcast/go.sum
+      - uses: golangci/golangci-lint-action@v9
+        with:
+          version: v2.15.0
+          working-directory: hypercube-broadcast-valkey
+
+  dependencies:
+    name: Readonly and tidy dependency graph
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: hypercube-broadcast-valkey
+      - uses: actions/checkout@v7
+        with:
+          repository: go-hypercube/go-hypercube
+          path: go-hypercube
+      - uses: actions/checkout@v7
+        with:
+          repository: go-hypercube/hypercube-broadcast
+          path: hypercube-broadcast
+      - uses: actions/setup-go@v7
+        with:
+          go-version: '1.27.5'
+          cache-dependency-path: |
+            hypercube-broadcast-valkey/go.sum
+            go-hypercube/go.sum
+            hypercube-broadcast/go.sum
+      - name: Verify modules and dependency reproducibility
+        run: |
+          go mod verify
+          go list -mod=readonly -m all
+          go list -mod=readonly -deps ./...
+          go mod tidy
+          git diff --exit-code -- go.mod go.sum
+
+  ci:
+    name: CI
+    if: ${{ always() }}
+    needs: [test, race, lint, dependencies]
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .
+    env:
+      JOB_RESULTS: ${{ toJSON(needs.*.result) }}
+    steps:
+      - name: Require every CI job to pass
+        run: jq -e 'all(.[]; . == "success")' <<< "$JOB_RESULTS"
