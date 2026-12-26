@@ -82,14 +82,20 @@ func TestAcknowledgmentAndFailedMultiChannelChange(t *testing.T) {
 
 func TestChangesWaitForEveryAcknowledgment(t *testing.T) {
 	first := make(chan struct{})
+	var firstAck atomic.Bool
 	release := make(chan struct{})
 	defer close(release)
 	srv := testkit.Start(t, func(c *testkit.Conn, args []string) bool {
 		if strings.ToLower(args[0]) != "subscribe" {
 			return testkit.DefaultReply(c, args)
 		}
-		_ = testkit.Ack(c, "subscribe", args[1], 1)
-		close(first)
+		// The SDK can queue one command per channel before cancellation.
+		// Acknowledge only the first; closing the release barrier during teardown
+		// must not acknowledge a second command or close the signal twice.
+		if firstAck.CompareAndSwap(false, true) {
+			_ = testkit.Ack(c, "subscribe", args[1], 1)
+			close(first)
+		}
 		select {
 		case <-release:
 		case <-c.Context.Done():
