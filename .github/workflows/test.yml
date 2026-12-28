@@ -46,10 +46,12 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: go-hypercube/go-hypercube
+          ref: 737fa5f788390ca11adab5fc7c3807c17954c631
           path: go-hypercube
       - uses: actions/checkout@v7
         with:
           repository: go-hypercube/hypercube-broadcast
+          ref: 93be47afe07950a97f01d01f418296870b5d0a32
           path: hypercube-broadcast
       - uses: actions/setup-go@v7
         with:
@@ -87,10 +89,12 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: go-hypercube/go-hypercube
+          ref: 737fa5f788390ca11adab5fc7c3807c17954c631
           path: go-hypercube
       - uses: actions/checkout@v7
         with:
           repository: go-hypercube/hypercube-broadcast
+          ref: 93be47afe07950a97f01d01f418296870b5d0a32
           path: hypercube-broadcast
       - uses: actions/setup-go@v7
         with:
@@ -113,10 +117,12 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: go-hypercube/go-hypercube
+          ref: 737fa5f788390ca11adab5fc7c3807c17954c631
           path: go-hypercube
       - uses: actions/checkout@v7
         with:
           repository: go-hypercube/hypercube-broadcast
+          ref: 93be47afe07950a97f01d01f418296870b5d0a32
           path: hypercube-broadcast
       - uses: actions/setup-go@v7
         with:
@@ -142,10 +148,12 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: go-hypercube/go-hypercube
+          ref: 737fa5f788390ca11adab5fc7c3807c17954c631
           path: go-hypercube
       - uses: actions/checkout@v7
         with:
           repository: go-hypercube/hypercube-broadcast
+          ref: 93be47afe07950a97f01d01f418296870b5d0a32
           path: hypercube-broadcast
       - uses: actions/setup-go@v7
         with:

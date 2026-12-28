@@ -3,7 +3,6 @@ module github.com/go-hypercube/hypercube-broadcast-valkey
 go 1.27.5
 
 require (
-	github.com/go-hypercube/go-hypercube v0.0.0
 	github.com/go-hypercube/hypercube-broadcast v0.0.0
 	github.com/valkey-io/valkey-go v1.0.77
 )
