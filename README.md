@@ -20,7 +20,7 @@ The streaming guard supports bounded RESP3 maps/push frames and RESP2 scalars. M
 
 ## Configuration, outcomes and testing
 
-OptionsFromConfig reads only explicit shared BROADCAST_* limits and required `BROADCAST_VALKEY_ADDRS` (comma-separated, trimmed, no empty entries), optional `_USERNAME`/`_PASSWORD`. Present empty/invalid settings fail. TLS and callbacks are typed application choices; no environment variables or SDK-localhost defaults are inferred.
+Construct typed `Options` with `Fanout.Namespace` and explicit SDK client options. Shared fanout defaults apply; invalid limits, timeouts, and dependencies fail construction. The caller owns injected clients; constructors own clients they create. No environment settings are read.
 
 ErrRejected identifies a definitive native server response. Errors.Is/As retain native/context causes behind fixed printable text. ErrUnavailable before a PUBLISH write means no submission began; interruption after the write boundary is ErrSubmissionUncertain. Successful observed integer responses, including zero subscribers, win racing cancellation. No publication is retried automatically. IDs are correlation, not deduplication, replay, persistence or delivery tracking. Avoid printing unwrapped native errors that may contain private data.
 
