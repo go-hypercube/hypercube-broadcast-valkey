@@ -27,6 +27,3 @@ ErrRejected identifies a definitive native server response. Errors.Is/As retain 
 Set `BROADCAST_TEST_VALKEY_ADDR=127.0.0.1:16380` to run real-service conformance, namespace and cross-instance cases. Explicit configured endpoints must succeed; no failed configured service is silently skipped. Unit/RESP3/TLS fixtures need ephemeral loopback listeners but no external credentials. Run go mod tidy, make fmt, make lint, make test, and go test -mod=readonly -race -count=1 -timeout=5m ./....
 
 Relative module replacements are coordinated development scaffolding. Release the foundation first, replace its placeholder with a published version and remove local replacements before a driver release. Nothing has been published. CI/release acceptance remains F12.
-
-Local CI compatibility: run `make ci-check` before pushing changes. See
-[local CI checks](docs/local-ci.md) for prerequisites, full tests, and logs.
