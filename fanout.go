@@ -117,7 +117,11 @@ func (f *Fanout) cleanup() {
 
 // Publish submits a completed event once. A successful integer response including
 // zero is submission success, never subscriber receipt. Uncertain calls are not retried.
-func (f *Fanout) Publish(parent context.Context, e broadcast.Event) error {
+func (f *Fanout) Publish(parent context.Context, e broadcast.Event) (telemetryResult0 error) {
+	parent, telemetryFinish := broadcast.StartOperation(parent, f.options.
+		Fanout.Instrumentation, "publish", "producer")
+	defer telemetryFinish(&telemetryResult0)
+
 	if err := f.begin(); err != nil {
 		return err
 	}
